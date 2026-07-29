@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Healthcare Access Platform – MVP Prototype</title>
+    <style>
+        :root {
+            --primary: #1e6f5c;
+            --primary-light: #29a19c;
+            --danger: #c92a2a;
+            --warning: #e67700;
+            --bg: #f8f9fa;
+            --card: white;
+            --text: #212529;
+            --border: #dee2e6;
+            --shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 0;
+        }
+        .app-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 1rem;
+        }
+        header {
+            text-align: center;
+            padding: 1.5rem 0;
+            border-bottom: 2px solid var(--primary);
+            margin-bottom: 1rem;
+        }
+        header h1 {
+            color: var(--primary);
+            font-size: 1.8rem;
+            margin-bottom: 0.3rem;
+        }
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .tab-btn {
+            padding: 0.6rem 1.2rem;
+            border: 1px solid var(--primary);
+            background: white;
+            color: var(--primary);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--primary);
+            color: white;
+        }
+        .tab-btn:hover {
+            background: var(--primary-light);
+            color: white;
+        }
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.2rem;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+        h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            font-size: 1.3rem;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 0.6rem 0 0.2rem;
+        }
+        select,
+        input[type="text"],
+        input[type="tel"],
+        textarea {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.95rem;
+            margin-bottom: 0.5rem;
+        }
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin-bottom: 0.8rem;
+        }
+        .checkbox-group label {
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-weight: normal;
+            margin: 0;
+            background: #f1f3f5;
+            padding: 0.3rem 0.7rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.95rem;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background: var(--primary-light);
+        }
+        button.secondary {
+            background: white;
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+        button.danger {
+            background: var(--danger);
+        }
+        .badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .badge-urgent {
+            background: #ffe3e3;
+            color: var(--danger);
+        }
+        .badge-pending {
+            background: #fff3bf;
+            color: #e67700;
+        }
+        .badge-confirmed {
+            background: #d3f9d8;
+            color: #2b8a3e;
+        }
+        .explanation-box {
+            background: #f1f0ff;
+            border-left: 4px solid #5c7cfa;
+            padding: 0.8rem;
+            margin: 0.8rem 0;
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+        .low-confidence {
+            border-left-color: var(--warning);
+            background: #fff4e6;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        th,
+        td {
+            text-align: left;
+            padding: 0.7rem 0.5rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.9rem;
+        }
+        .ussd-screen {
+            max-width: 320px;
+            margin: 0 auto;
+            background: #1a1a1a;
+            border-radius: 16px;
+            padding: 1rem;
+            font-family: 'Courier New', monospace;
+            color: #33ff33;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .ussd-output {
+            white-space: pre-wrap;
+            padding: 0.5rem;
+            font-size: 0.9rem;
+            line-height: 1.6;
+            flex-grow: 1;
+            overflow-y: auto;
+            max-height: 350px;
+        }
+        .ussd-input-area {
+            display: flex;
+            gap: 0.4rem;
+            margin-top: 0.8rem;
+        }
+        .ussd-input {
+            flex: 1;
+            background: #2d2d2d;
+            border: none;
+            padding: 0.7rem;
+            color: #33ff33;
+            font-family: inherit;
+            border-radius: 6px;
+        }
+        .availability-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 2px;
+            margin: 0.5rem 0;
+        }
+        .time-slot {
+            background: #e9ecef;
+            padding: 0.4rem;
+            font-size: 0.7rem;
+            text-align: center;
+            border-radius: 4px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .time-slot.available {
+            background: #d3f9d8;
+        }
+        .time-slot.blocked {
+            background: #ffc9c9;
+        }
+        .review-card {
+            background: #fff9db;
+            border: 1px solid #ffd43b;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.8rem;
+        }
+        @media (max-width: 600px) {
+            .tabs {
+                flex-direction: column;
+            }
+            .availability-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <header>
+            <h1>AfyaLink · Healthcare Access Platform</h1>
+            <p>MVP Prototype – Single System, Two Flows, One Triage Engine</p>
+        </header>
+        <div class="tabs">
+            <button class="tab-btn active" data-tab="patient-web">📱 Patient Web</button>
+            <button class="tab-btn" data-tab="ussd">📶 USSD Simulator</button>
+            <button class="tab-btn" data-tab="dashboard">🏥 Hospital Dashboard</button>
+        </div>
+
+        <!-- PATIENT WEB TAB -->
+        <div id="patient-web" class="tab-content active">
+            <div class="card">
+                <h2>🩺 Describe Your Symptoms</h2>
+                <form id="symptom-form">
+                    <label>Primary Symptom Category</label>
+                    <select id="symptom-category" required>
+                        <option value="">-- Select --</option>
+                        <option value="respiratory">Respiratory (cough, chest)</option>
+                        <option value="skin">Skin (rash, itching)</option>
+                        <option value="musculoskeletal">Musculoskeletal (joint pain)</option>
+                        <option value="digestive">Digestive (stomach pain)</option>
+                        <option value="cardiovascular">Cardiovascular (chest pain, palpitations)</option>
+                    </select>
+                    <label>Specific Symptoms (check all that apply)</label>
+                    <div class="checkbox-group" id="symptom-checkboxes">
+                        <!-- filled dynamically -->
+                    </div>
+                    <label>Duration</label>
+                    <select id="duration">
+                        <option value="less_than_24h">&lt; 24 hours</option>
+                        <option value="1_to_7_days">1–7 days</option>
+                        <option value="1_week_to_1_month">&gt; 1 week, &lt; 1 month</option>
+                        <option value="more_than_1_month">&gt; 1 month</option>
+                    </select>
+                    <label>Red-Flag Screening</label>
+                    <div id="redflag-questions">
+                        <p style="font-size:0.9rem; color:#666;">These questions appear based on your selected category.</p>
+                    </div>
+                    <button type="submit" style="margin-top:1rem;">Run Triage & Find Help</button>
+                </form>
+            </div>
+            <div id="triage-results" class="card" style="display:none;">
+                <h2>🧠 Triage Result</h2>
+                <div id="match-output"></div>
+                <div id="booking-section"></div>
+            </div>
+            <div id="booking-status-view" class="card" style="display:none;">
+                <h2>📅 Your Booking</h2>
+                <div id="status-content"></div>
+            </div>
+        </div>
+
+        <!-- USSD SIMULATOR TAB -->
+        <div id="ussd" class="tab-content">
+            <div class="card">
+                <h2>📶 Simulated USSD (Feature Phone)</h2>
+                <p style="font-size:0.9rem;">This mimics a USSD session. Type numbers to navigate.</p>
+                <div class="ussd-screen">
+                    <div class="ussd-output" id="ussd-display">
+                        Welcome to AfyaLink
+                        1. Consult
+                        2. Chronic Care
+                    </div>
+                    <div class="ussd-input-area">
+                        <input type="text" class="ussd-input" id="ussd-input" placeholder="Enter choice..." autofocus>
+                        <button id="ussd-send">Send</button>
+                    </div>
+                </div>
+                <button id="ussd-reset" class="secondary" style="margin-top:1rem;">New Session</button>
+            </div>
+        </div>
+
+        <!-- HOSPITAL DASHBOARD TAB -->
+        <div id="dashboard" class="tab-content">
+            <div class="card">
+                <h2>📋 Today's Booking Queue</h2>
+                <div id="queue-container">
+                    <table>
+                        <thead><tr><th>Patient</th><th>Specialty</th><th>Urgency</th><th>Status</th><th>Actions</th></tr></thead>
+                        <tbody id="booking-queue-body"></tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="card">
+                <h2>🔍 Low-Confidence Review Cards</h2>
+                <div id="low-confidence-cards">No low-confidence cases.</div>
+            </div>
+            <div class="card">
+                <h2>🕒 Doctor Availability (Dr. Muthoni, Cardiologist)</h2>
+                <p style="font-size:0.85rem; color:#555;">Click time slots to toggle available/blocked. (Simulated for demo)</p>
+                <div id="availability-grid" class="availability-grid"></div>
+                <button id="save-availability" class="secondary" style="margin-top:0.5rem;">Save Availability</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== DATA & STATE ====================
+        // Seeded mock data for a small demonstration
+
+        // Hospitals
+        const hospitals = [
+            { id: 'h1', name: 'Kenyatta National Hospital', location: 'Nairobi' },
+            { id: 'h2', name: 'Aga Khan University Hospital', location: 'Nairobi' },
+            { id: 'h3', name: 'Moi Teaching & Referral Hospital', location: 'Eldoret' }
+        ];
+
+        // Responders (doctors, nurses, CHPs)
+        const responders = [
+            { id: 'd1', name: 'Dr. Muthoni', type: 'DOCTOR', specialty: 'cardiology', hospitalId: 'h1', channels: ['APP'] },
+            { id: 'd2', name: 'Dr. Ochieng', type: 'DOCTOR', specialty: 'dermatology', hospitalId: 'h2', channels: ['APP'] },
+            { id: 'd3', name: 'Dr. Wanjiku', type: 'DOCTOR', specialty: 'pulmonology', hospitalId: 'h1', channels: ['APP'] },
+            { id: 'n1', name: 'Nurse Akinyi', type: 'NURSE', specialty: null, hospitalId: 'h1', channels: ['USSD', 'APP'] },
+            { id: 'chp1', name: 'CHP Otieno', type: 'CHP', specialty: null, hospitalId: null, channels: ['USSD'] }
+        ];
+
+        // Sample patients (for USSD pre-registered)
+        const patients = [
+            { id: 'p1', name: 'Jane M.', phone: '+254712345678' },
+            { id: 'p2', name: 'Peter K.', phone: '+254798765432' }
+        ];
+
+        // Bookings (populated by actions)
+        let bookings = [
+            {
+                id: 'b1',
+                patientId: 'p1',
+                patientName: 'Jane M.',
+                specialty: 'cardiology',
+                responderId: null,
+                status: 'PENDING_CONFIRMATION',
+                channel: 'WEB',
+                urgency: 'NORMAL',
+                triageExplanation: 'Chest pain with radiation triggered cardiology match.',
+                confidence: 0.85,
+                isLowConfidence: false,
+                scheduledSlot: null,
+                coordinatorOverride: null
+            },
+            {
+                id: 'b2',
+                patientId: 'p2',
+                patientName: 'Peter K.',
+                specialty: 'dermatology',
+                responderId: null,
+                status: 'PENDING_CONFIRMATION',
+                channel: 'WEB',
+                urgency: 'URGENT_RED_FLAG',
+                triageExplanation: 'Red flag: sudden widespread rash with fever.',
+                confidence: 0.45,
+                isLowConfidence: true,
+                scheduledSlot: null,
+                coordinatorOverride: null
+            }
+        ];
+
+        // Availability slots (mock – for Dr. Muthoni)
+        let doctorAvailability = {
+            'd1': { // Dr. Muthoni
+                'Mon': ['09:00-10:00', '10:00-11:00', '14:00-15:00'],
+                'Tue': ['09:00-10:00', '11:00-12:00'],
+                'Wed': [],
+                'Thu': ['08:00-09:00', '15:00-16:00'],
+                'Fri': ['10:00-11:00']
+            }
+        };
+
+        // ==================== TRIAGE RULE ENGINE ====================
+        // Rules are plain objects: { conditions, output, priority, description }
+        const triageRules = [
+            // RED FLAG rules (highest priority)
+            {
+                id: 'RF1',
+                type: 'RED_FLAG',
+                conditions: { symptom: 'chest_pain_radiation', duration: ['less_than_24h', '1_to_7_days'] },
+                output: { urgency: 'URGENT_RED_FLAG', specialty: 'cardiology', escalate: true },
+                priority: 1,
+                description: 'Chest pain with radiation to arm/jaw suggests possible cardiac emergency.'
+            },
+            {
+                id: 'RF2',
+                type: 'RED_FLAG',
+                conditions: { symptom: 'severe_shortness_breath' },
+                output: { urgency: 'URGENT_RED_FLAG', specialty: 'pulmonology', escalate: true },
+                priority: 2,
+                description: 'Severe shortness of breath at rest is a red flag.'
+            },
+            {
+                id: 'RF3',
+                type: 'RED_FLAG',
+                conditions: { symptom: 'sudden_widespread_rash_fever' },
+                output: { urgency: 'URGENT_RED_FLAG', specialty: 'dermatology', escalate: true },
+                priority: 3,
+                description: 'Sudden widespread rash with fever may indicate serious infection.'
+            },
+            // SPECIALTY MATCH rules
+            {
+                id: 'SM1',
+                type: 'SPECIALTY_MATCH',
+                conditions: { category: 'cardiovascular' },
+                output: { specialty: 'cardiology' },
+                priority: 10,
+                description: 'Cardiovascular symptoms map to cardiology.'
+            },
+            {
+                id: 'SM2',
+                type: 'SPECIALTY_MATCH',
+                conditions: { category: 'respiratory' },
+                output: { specialty: 'pulmonology' },
+                priority: 10,
+                description: 'Respiratory symptoms map to pulmonology.'
+            },
+            {
+                id: 'SM3',
+                type: 'SPECIALTY_MATCH',
+                conditions: { category: 'skin' },
+                output: { specialty: 'dermatology' },
+                priority: 10,
+                description: 'Skin symptoms map to dermatology.'
+            },
+            {
+                id: 'SM4',
+                type: 'SPECIALTY_MATCH',
+                conditions: { category: 'musculoskeletal' },
+                output: { specialty: 'orthopedics' },
+                priority: 10,
+                description: 'Musculoskeletal symptoms map to orthopedics.'
+            },
+            {
+                id: 'SM5',
+                type: 'SPECIALTY_MATCH',
+                conditions: { category: 'digestive' },
+                output: { specialty: 'gastroenterology' },
+                priority: 10,
+                description: 'Digestive symptoms map to gastroenterology.'
+            },
+            // CONFIDENCE MODIFIER rules
+            {
+                id: 'CM1',
+                type: 'CONFIDENCE_MODIFIER',
+                conditions: { missing_redflag_answers: true },
+                output: { confidence_penalty: 20 },
+                priority: 20,
+                description: 'Patient did not complete red-flag screening questions.'
+            },
+            {
+                id: 'CM2',
+                type: 'CONFIDENCE_MODIFIER',
+                conditions: { multiple_specialties: true },
+                output: { confidence_penalty: 15 },
+                priority: 21,
+                description: 'Symptoms match multiple specialties.'
+            }
+        ];
+
+        // Function to evaluate rules against input
+        function runTriage(input) {
+            // input: { category, symptoms: string[], duration, redFlagAnswers: { questionKey: 'yes'|'no' } }
+            let triggered = [];
+            let specialty = null;
+            let urgency = 'NORMAL';
+            let confidence = 100;
+            let explanationParts = [];
+            let isLowConfidence = false;
+
+            // Evaluate rules in priority order
+            const sortedRules = [...triageRules].sort((a, b) => a.priority - b.priority);
+            let specialtySources = [];
+
+            for (const rule of sortedRules) {
+                if (rule.type === 'RED_FLAG') {
+                    const { symptom, duration } = rule.conditions;
+                    if (input.symptoms.includes(symptom) && (!duration || duration.includes(input.duration))) {
+                        triggered.push(rule.id);
+                        urgency = rule.output.urgency || urgency;
+                        if (rule.output.specialty) specialtySources.push(rule.output.specialty);
+                        explanationParts.push(rule.description);
+                    }
+                } else if (rule.type === 'SPECIALTY_MATCH') {
+                    if (input.category === rule.conditions.category) {
+                        triggered.push(rule.id);
+                        specialtySources.push(rule.output.specialty);
+                        explanationParts.push(rule.description);
+                    }
+                } else if (rule.type === 'CONFIDENCE_MODIFIER') {
+                    const cond = rule.conditions;
+                    if (cond.missing_redflag_answers && Object.keys(input.redFlagAnswers).length === 0) {
+                        confidence -= rule.output.confidence_penalty;
+                        triggered.push(rule.id);
+                        explanationParts.push(rule.description);
+                    }
+                    if (cond.multiple_specialties && specialtySources.length > 1) {
+                        confidence -= rule.output.confidence_penalty;
+                        triggered.push(rule.id);
+                        explanationParts.push(rule.description);
+                    }
+                }
+            }
+
+            // Determine final specialty
+            if (specialtySources.length === 1) {
+                specialty = specialtySources[0];
+            } else if (specialtySources.length > 1) {
+                // take the first from red-flag or else first specialty
+                specialty = specialtySources[0]; // simple selection, could be overridden by coordinator
+            } else {
+                specialty = 'general_medicine'; // fallback
+                explanationParts.push('No specific specialty matched; routing to general medicine.');
+            }
+
+            // Confidence threshold
+            isLowConfidence = confidence < 60;
+
+            // Find candidate responders
+            const candidates = responders.filter(r =>
+                r.type === 'DOCTOR' && r.specialty === specialty && r.channels.includes('APP')
+            );
+
+            return {
+                specialty,
+                urgency,
+                confidence,
+                isLowConfidence,
+                explanation: explanationParts.join(' '),
+                candidates,
+                triggeredRules: triggered,
+                input
+            };
+        }
+
+        // ==================== UI LOGIC ====================
+        // Tab switching
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+                if (btn.dataset.tab === 'dashboard') renderDashboard();
+                if (btn.dataset.tab === 'ussd') resetUSSDSession();
+            });
+        });
+
+        // ----- PATIENT WEB -----
+        const symptomCategoryMap = {
+            respiratory: ['persistent_cough', 'shortness_breath', 'wheezing', 'chest_tightness'],
+            skin: ['itchy_rash', 'dry_patches', 'blisters', 'sudden_widespread_rash_fever'],
+            musculoskeletal: ['joint_pain', 'back_pain', 'muscle_stiffness', 'swelling'],
+            digestive: ['stomach_pain', 'nausea', 'diarrhea', 'constipation'],
+            cardiovascular: ['chest_pain_radiation', 'palpitations', 'severe_shortness_breath', 'dizziness']
+        };
+
+        document.getElementById('symptom-category').addEventListener('change', function() {
+            const cat = this.value;
+            const checkboxDiv = document.getElementById('symptom-checkboxes');
+            const redDiv = document.getElementById('redflag-questions');
+            checkboxDiv.innerHTML = '';
+            redDiv.innerHTML = '';
+
+            if (cat && symptomCategoryMap[cat]) {
+                symptomCategoryMap[cat].forEach(sym => {
+                    const label = document.createElement('label');
+                    label.innerHTML = `<input type="checkbox" name="symptom" value="${sym}"> ${sym.replace(/_/g, ' ')}`;
+                    checkboxDiv.appendChild(label);
+                });
+                // Show red-flag questions relevant to category
+                if (cat === 'cardiovascular') {
+                    redDiv.innerHTML = `
+                        <label><input type="radio" name="rf_chest_radiation" value="yes"> Do you feel pain spreading to arm/jaw?</label>
+                        <label><input type="radio" name="rf_chest_radiation" value="no"> No</label>
+                    `;
+                } else if (cat === 'respiratory') {
+                    redDiv.innerHTML = `
+                        <label><input type="radio" name="rf_severe_sob" value="yes"> Is shortness of breath severe at rest?</label>
+                        <label><input type="radio" name="rf_severe_sob" value="no"> No</label>
+                    `;
+                } else if (cat === 'skin') {
+                    redDiv.innerHTML = `
+                        <label><input type="radio" name="rf_sudden_rash_fever" value="yes"> Sudden widespread rash with fever?</label>
+                        <label><input type="radio" name="rf_sudden_rash_fever" value="no"> No</label>
+                    `;
+                } else {
+                    redDiv.innerHTML = '<p style="color:#666;">No red-flag screening for this category.</p>';
+                }
+            }
+        });
+
+        document.getElementById('symptom-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const category = document.getElementById('symptom-category').value;
+            const checkedSymptoms = Array.from(document.querySelectorAll('input[name="symptom"]:checked')).map(cb => cb
+                .value);
+            const duration = document.getElementById('duration').value;
+            const redFlagAnswers = {};
+            document.querySelectorAll('#redflag-questions input[type="radio"]:checked').forEach(r => {
+                redFlagAnswers[r.name] = r.value;
+            });
+
+            const input = { category, symptoms: checkedSymptoms, duration, redFlagAnswers };
+            const result = runTriage(input);
+            displayTriageResult(result);
+        });
+
+        function displayTriageResult(result) {
+            const div = document.getElementById('triage-results');
+            div.style.display = 'block';
+            const out = document.getElementById('match-output');
+            const confidenceClass = result.isLowConfidence ? 'low-confidence' : '';
+            out.innerHTML = `
+                <p><strong>Suggested Specialty:</strong> ${result.specialty.replace(/_/g, ' ')}</p>
+                <p><strong>Confidence:</strong> ${result.confidence}% ${result.isLowConfidence ? '(LOW – coordinator will review)' : '(High)'}</p>
+                <div class="explanation-box ${confidenceClass}">
+                    <strong>Why this match?</strong><br>${result.explanation}
+                </div>
+                ${result.urgency === 'URGENT_RED_FLAG' ? '<p class="badge badge-urgent">⚠️ URGENT RED FLAG – expedited review</p>' : ''}
+            `;
+
+            const bookingSection = document.getElementById('booking-section');
+            if (result.isLowConfidence) {
+                bookingSection.innerHTML = `
+                    <p style="color:#e67700;">⚠️ Low confidence match. A coordinator will confirm your booking and contact you.</p>
+                    <button id="request-booking-btn">Request Booking (Pending Confirmation)</button>
+                `;
+                document.getElementById('request-booking-btn').addEventListener('click', () => {
+                    createBooking(result, null, true);
+                });
+            } else if (result.candidates.length > 0) {
+                // show available slots for first candidate
+                const doc = result.candidates[0];
+                const slots = doctorAvailability[doc.id] ? Object.entries(doctorAvailability[doc.id]).flatMap(([
+                    day, times]) => times.map(t => `${day} ${t}`)) : [];
+                bookingSection.innerHTML = `
+                    <p>Available slots with <strong>${doc.name}</strong> (${doc.specialty}):</p>
+                    <select id="slot-select">
+                        ${slots.map(s => `<option value="${s}">${s}</option>`).join('')}
+                    </select>
+                    <button id="book-slot-btn" style="margin-left:0.5rem;">Book This Slot</button>
+                `;
+                document.getElementById('book-slot-btn').addEventListener('click', () => {
+                    const slot = document.getElementById('slot-select').value;
+                    createBooking(result, slot, false);
+                });
+            } else {
+                bookingSection.innerHTML =
+                    '<p>No online doctors available for this specialty right now. A coordinator will assist.</p>';
+            }
+        }
+
+        function createBooking(result, slot, isLowConf) {
+            const newBooking = {
+                id: 'b' + (bookings.length + 1),
+                patientId: 'p1',
+                patientName: 'Jane M. (web user)',
+                specialty: result.specialty,
+                responderId: result.candidates.length > 0 ? result.candidates[0].id : null,
+                status: 'PENDING_CONFIRMATION',
+                channel: 'WEB',
+                urgency: result.urgency,
+                triageExplanation: result.explanation,
+                confidence: result.confidence,
+                isLowConfidence: result.isLowConfidence,
+                scheduledSlot: slot,
+                coordinatorOverride: null
+            };
+            bookings.push(newBooking);
+            document.getElementById('booking-status-view').style.display = 'block';
+            document.getElementById('status-content').innerHTML = `
+                <p>Booking ID: <strong>${newBooking.id}</strong></p>
+                <p>Status: <span class="badge badge-pending">Pending Confirmation</span></p>
+                <p>Your booking has been submitted. The hospital coordinator will confirm shortly.</p>
+                ${newBooking.isLowConfidence ? '<p style="color:#e67700;">Our team is reviewing your case carefully.</p>' : ''}
+            `;
+            // Optionally scroll to status
+            document.getElementById('booking-status-view').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ----- HOSPITAL DASHBOARD -----
+        function renderDashboard() {
+            const tbody = document.getElementById('booking-queue-body');
+            tbody.innerHTML = '';
+            bookings.forEach(b => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${b.patientName} (${b.channel})</td>
+                    <td>${b.specialty}</td>
+                    <td>${b.urgency === 'URGENT_RED_FLAG' ? '<span class="badge badge-urgent">URGENT</span>' : 'Normal'}</td>
+                    <td><span class="badge badge-${b.status === 'CONFIRMED' ? 'confirmed' : 'pending'}">${b.status}</span></td>
+                    <td>
+                        ${b.status === 'PENDING_CONFIRMATION' ? `
+                            <button class="confirm-btn" data-id="${b.id}">Confirm</button>
+                            <button class="decline-btn danger" data-id="${b.id}">Decline</button>
+                            <select class="reassign-select" data-id="${b.id}">
+                                <option value="">Reassign to...</option>
+                                ${responders.filter(r=>r.type==='DOCTOR').map(d=>`<option value="${d.id}">${d.name} (${d.specialty})</option>`).join('')}
+                            </select>
+                        ` : b.status}
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+
+            // event delegation for confirm/decline/reassign
+            document.querySelectorAll('.confirm-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.id;
+                    const booking = bookings.find(b => b.id === id);
+                    if (booking) {
+                        booking.status = 'CONFIRMED';
+                        booking.coordinatorOverride = null; // confirmed as is
+                        renderDashboard();
+                        alert(`Booking ${id} confirmed.`);
+                    }
+                });
+            });
+            document.querySelectorAll('.decline-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.dataset.id;
+                    const booking = bookings.find(b => b.id === id);
+                    if (booking) {
+                        booking.status = 'DECLINED_REASSIGN';
+                        renderDashboard();
+                        alert(`Booking ${id} declined.`);
+                    }
+                });
+            });
+            document.querySelectorAll('.reassign-select').forEach(sel => {
+                sel.addEventListener('change', function() {
+                    const id = this.dataset.id;
+                    const newResponderId = this.value;
+                    if (!newResponderId) return;
+                    const booking = bookings.find(b => b.id === id);
+                    if (booking) {
+                        booking.responderId = newResponderId;
+                        booking.coordinatorOverride = newResponderId;
+                        booking.status = 'PENDING_CONFIRMATION'; // still needs confirm? we can keep it pending
+                        renderDashboard();
+                        alert(`Booking reassigned to ${responders.find(r=>r.id===newResponderId).name}.`);
+                    }
+                });
+            });
+
+            // Low-confidence review cards
+            const lowDiv = document.getElementById('low-confidence-cards');
+            const lowBookings = bookings.filter(b => b.isLowConfidence && b.status === 'PENDING_CONFIRMATION');
+            if (lowBookings.length === 0) {
+                lowDiv.innerHTML = 'No low-confidence cases.';
+            } else {
+                lowDiv.innerHTML = lowBookings.map(b => `
+                    <div class="review-card">
+                        <p><strong>${b.patientName}</strong> – ${b.specialty} (Confidence: ${b.confidence}%)</p>
+                        <p>Reasoning: ${b.triageExplanation}</p>
+                        <label>Manual Specialty Override:
+                            <select class="override-specialty" data-id="${b.id}">
+                                <option value="">Keep suggested</option>
+                                ${['cardiology','dermatology','pulmonology','orthopedics','gastroenterology','general_medicine'].map(s=>`<option value="${s}">${s}</option>`).join('')}
+                            </select>
+                        </label>
+                        <button class="confirm-override-btn" data-id="${b.id}" style="margin-left:0.5rem;">Confirm with Override</button>
+                    </div>
+                `).join('');
+                // attach events
+                document.querySelectorAll('.confirm-override-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.dataset.id;
+                        const select = document.querySelector(`.override-specialty[data-id="${id}"]`);
+                        const newSpecialty = select.value;
+                        const booking = bookings.find(b => b.id === id);
+                        if (booking) {
+                            if (newSpecialty) {
+                                booking.specialty = newSpecialty;
+                                booking.coordinatorOverride = newSpecialty;
+                            }
+                            booking.status = 'CONFIRMED';
+                            booking.isLowConfidence = false; // resolved
+                            renderDashboard();
+                            alert(`Booking ${id} confirmed with override.`);
+                        }
+                    });
+                });
+            }
+
+            // Availability grid for Dr. Muthoni
+            const grid = document.getElementById('availability-grid');
+            grid.innerHTML = '';
+            const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+            const hours = ['08:00-09:00', '09:00-10:00', '10:00-11:00', '11:00-12:00', '14:00-15:00', '15:00-16:00'];
+            days.forEach(day => {
+                const dayDiv = document.createElement('div');
+                dayDiv.style.gridColumn = 'span 1';
+                dayDiv.innerHTML = `<strong>${day}</strong>`;
+                grid.appendChild(dayDiv);
+                hours.forEach(hour => {
+                    const slotDiv = document.createElement('div');
+                    slotDiv.className = 'time-slot';
+                    const isAvailable = doctorAvailability['d1'][day] && doctorAvailability['d1'][day]
+                        .includes(hour);
+                    slotDiv.classList.add(isAvailable ? 'available' : 'blocked');
+                    slotDiv.textContent = hour.split('-')[0];
+                    slotDiv.dataset.day = day;
+                    slotDiv.dataset.hour = hour;
+                    slotDiv.addEventListener('click', () => toggleSlot(day, hour, slotDiv));
+                    grid.appendChild(slotDiv);
+                });
+            });
+        }
+
+        function toggleSlot(day, hour, element) {
+            if (!doctorAvailability['d1'][day]) doctorAvailability['d1'][day] = [];
+            const idx = doctorAvailability['d1'][day].indexOf(hour);
+            if (idx > -1) {
+                doctorAvailability['d1'][day].splice(idx, 1);
+                element.classList.remove('available');
+                element.classList.add('blocked');
+            } else {
+                doctorAvailability['d1'][day].push(hour);
+                element.classList.add('available');
+                element.classList.remove('blocked');
+            }
+        }
+
+        document.getElementById('save-availability').addEventListener('click', () => {
+            alert('Availability saved (demo only).');
+        });
+
+        // ----- USSD SIMULATOR -----
+        let ussdSession = {
+            id: 'ussd-' + Date.now(),
+            state: 'WELCOME',
+            patient: patients[0], // default
+            inputData: { category: null, symptoms: [], redFlagAnswers: {} }
+        };
+
+        function resetUSSDSession() {
+            ussdSession = {
+                id: 'ussd-' + Date.now(),
+                state: 'WELCOME',
+                patient: patients[0],
+                inputData: { category: null, symptoms: [], redFlagAnswers: {} }
+            };
+            updateUSSDScreen('Welcome to AfyaLink\n1. Consult\n2. Chronic Care');
+            document.getElementById('ussd-input').value = '';
+        }
+
+        function updateUSSDScreen(text) {
+            document.getElementById('ussd-display').textContent = text;
+        }
+
+        document.getElementById('ussd-send').addEventListener('click', processUSSDInput);
+        document.getElementById('ussd-input').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') processUSSDInput();
+        });
+
+        function processUSSDInput() {
+            const input = document.getElementById('ussd-input').value.trim();
+            document.getElementById('ussd-input').value = '';
+            const session = ussdSession;
+
+            switch (session.state) {
+                case 'WELCOME':
+                    if (input === '1') {
+                        session.state = 'CHOOSE_CATEGORY';
+                        updateUSSDScreen('Select symptom category:\n1. Respiratory\n2. Skin\n3. Musculoskeletal\n4. Digestive\n5. Cardiovascular');
+                    } else if (input === '2') {
+                        session.state = 'CHRONIC_CARE';
+                        updateUSSDScreen('Chronic Care: A CHP will follow up.\nEnter your condition (text):');
+                    } else {
+                        updateUSSDScreen('Invalid choice. 1. Consult 2. Chronic Care');
+                    }
+                    break;
+                case 'CHRONIC_CARE':
+                    // simulate routing to CHP
+                    const chp = responders.find(r => r.type === 'CHP');
+                    updateUSSDScreen(
+                        `CHP ${chp.name} assigned. They will call you at ${session.patient.phone} within 24h. Ref: CHP-${Date.now()}`
+                        );
+                    session.state = 'END';
+                    setTimeout(() => { updateUSSDScreen('Session ended. Thank you.'); }, 3000);
+                    break;
+                case 'CHOOSE_CATEGORY':
+                    const catMap = { '1': 'respiratory', '2': 'skin', '3': 'musculoskeletal', '4': 'digestive',
+                        '5': 'cardiovascular' };
+                    if (catMap[input]) {
+                        session.inputData.category = catMap[input];
+                        session.state = 'RED_FLAG_SCREEN';
+                        // tailor red flag question
+                        let question = '';
+                        if (input === '5') question =
+                            'Do you have chest pain radiating to arm/jaw?\n1. Yes\n2. No';
+                        else if (input === '1') question =
+                            'Is shortness of breath severe at rest?\n1. Yes\n2. No';
+                        else if (input === '2') question =
+                            'Sudden widespread rash with fever?\n1. Yes\n2. No';
+                        else question = 'Any severe symptom? (1. Yes 2. No)';
+                        updateUSSDScreen(question);
+                    } else {
+                        updateUSSDScreen('Invalid. Select 1-5.');
+                    }
+                    break;
+                case 'RED_FLAG_SCREEN':
+                    const answer = input === '1' ? 'yes' : 'no';
+                    session.inputData.redFlagAnswers = { rf_generic: answer };
+                    // simulate symptom selection (we'll pre-populate based on category)
+                    const catSymptoms = {
+                        respiratory: ['persistent_cough'],
+                        skin: ['itchy_rash'],
+                        musculoskeletal: ['joint_pain'],
+                        digestive: ['stomach_pain'],
+                        cardiovascular: ['chest_pain_radiation']
+                    };
+                    session.inputData.symptoms = catSymptoms[session.inputData.category] || [];
+                    // run triage
+                    const result = runTriage(session.inputData);
+                    const urgencyText = result.urgency === 'URGENT_RED_FLAG' ?
+                        'URGENT: Nurse callback queued immediately.' :
+                        'A nurse will call you within 2 hours.';
+                    updateUSSDScreen(
+                        `Triage: ${result.specialty}\nConfidence: ${result.confidence}%\n${result.explanation}\n${urgencyText}\nRef: ${session.id}`
+                        );
+                    // Create a booking automatically (USSD consult)
+                    bookings.push({
+                        id: 'b' + (bookings.length + 1),
+                        patientId: session.patient.id,
+                        patientName: session.patient.name,
+                        specialty: result.specialty,
+                        responderId: null,
+                        status: 'PENDING_CONFIRMATION',
+                        channel: 'USSD',
+                        urgency: result.urgency,
+                        triageExplanation: result.explanation,
+                        confidence: result.confidence,
+                        isLowConfidence: result.isLowConfidence,
+                        scheduledSlot: null,
+                        coordinatorOverride: null
+                    });
+                    session.state = 'END';
+                    break;
+                default:
+                    updateUSSDScreen('Session expired. Start new.');
+            }
+        }
+
+        document.getElementById('ussd-reset').addEventListener('click', resetUSSDSession);
+
+        // Initial dashboard render
+        renderDashboard();
+        resetUSSDSession();
+    </script>
+</body>
+</html>

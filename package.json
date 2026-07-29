@@ -1,0 +1,14 @@
+{
+  "name": "pata-doci",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Healthcare access platform MVP prototype for Kenya",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "node backend/server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
